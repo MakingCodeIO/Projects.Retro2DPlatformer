@@ -108,5 +108,6 @@ retro-platformer/                  (this repo root)
 
 - `docs/DETAILED_DESIGN.md` — game mechanics, REST contracts, DynamoDB schema, server/tools internals.
 - `docs/INFRASTRUCTURE.md` — AWS component sizing, dual compute path detail, cost tables, CI/CD flow.
+- `docs/SECURITY.md` — threat model, controls, and accepted risks for the design above.
 - `docs/adr/` — decision records; read `docs/adr/README.md` before proposing an approach already rejected there.
 - `STATUS.md` — current phase and what's actually implemented vs scaffolded.

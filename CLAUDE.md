@@ -7,7 +7,8 @@ Instructions for working in this repo. Global defaults still apply except where 
 1. Read `STATUS.md` — current phase, what's scaffolded, what's actually implemented.
 2. Read `docs/HLD.md` §0–2 for the problem/architecture; go deeper into a specific doc
    only when the current work touches it (game engine/API → `docs/DETAILED_DESIGN.md`,
-   AWS/Terraform/CI → `docs/INFRASTRUCTURE.md`).
+   AWS/Terraform/CI → `docs/INFRASTRUCTURE.md`, anything touching auth/secrets/CORS/
+   rate-limiting → `docs/SECURITY.md`).
 3. Check `git log --oneline -10` since `STATUS.md` is hand-maintained and may trail the
    last session.
 
@@ -48,6 +49,18 @@ Three independently-scoped tracks sharing one repo and one deploy artifact:
   `${paddedScore}#${timestamp}` as the sort key, never a bare numeric score — a bare
   score silently overwrites any other entry with the same score. See
   `docs/DETAILED_DESIGN.md` §4 for the schema.
+- **G4 — no wildcard CORS.** `Access-Control-Allow-Origin` on the API is never `*`
+  and never dynamically reflects the request origin. `public/` and `server/` share
+  an origin — no cross-origin request is ever legitimate here, and `POST /api/score`
+  has weak enough auth that open CORS would let any external site trigger forged
+  submissions from a victim's browser. See `docs/SECURITY.md` §3.
+- **G5 — OIDC trust policy stays scoped.** The GitHub Actions IAM role's trust
+  policy `sub` condition names this exact repo (and `main` specifically for the
+  deploy role) — never a wildcard. See `docs/INFRASTRUCTURE.md` §3.
+- **G6 — app secrets live in SSM Parameter Store only.** `ORIGIN_VERIFY_SECRET` and
+  `SESSION_SIGNING_SECRET` (and any future app-level secret) are Terraform-generated
+  `SecureString` parameters injected at runtime — never in a `.tfvars` file, never
+  committed, never hardcoded. See `docs/SECURITY.md` §2 and `docs/adr/0004`/`0007`.
 
 ## Practical notes
 

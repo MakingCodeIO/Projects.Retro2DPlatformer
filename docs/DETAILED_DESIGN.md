@@ -69,6 +69,23 @@ assumptions ever change.
 
 ## §5. REST API Contracts
 
+See `docs/SECURITY.md` §2 before implementing any of these — origin-verify
+header, rate limiting, and the session token below are security controls, not
+optional polish.
+
+### `GET /api/session`
+
+Called once when a game run starts. No request body.
+
+Response:
+```json
+{ "token": "<base64 payload>.<hmac signature>" }
+```
+
+The token encodes `{ issuedAt: <ISO-8601 timestamp> }`, signed with the server's
+`SESSION_SIGNING_SECRET` (HMAC-SHA256). Stateless — nothing is persisted
+server-side. See `docs/adr/0007-score-integrity-session-token.md`.
+
 ### `GET /api/leaderboard`
 
 Returns the top 10 scores, descending:
@@ -84,7 +101,7 @@ Returns the top 10 scores, descending:
 
 Request:
 ```json
-{ "player": "WIN", "score": 1750, "mode": "casual" }
+{ "player": "WIN", "score": 1750, "mode": "casual", "token": "<from /api/session>" }
 ```
 
 Response:
@@ -92,10 +109,15 @@ Response:
 { "status": "success", "rank": 1 }
 ```
 
-Validation the handler must enforce: `player` is exactly 3 characters
-(alphanumeric), `score` is a non-negative integer, `mode` is one of the two
-allowed values. Reject anything else with `400` — never coerce or silently drop
-invalid fields.
+Validation the handler must enforce, in order, each with an early `400`/`403`
+(never coerce or silently drop invalid fields):
+1. `X-Origin-Verify` header present and correct — `403` if not (ADR-0004).
+2. Per-IP rate limit not exceeded — `429` if it is (ADR-0006).
+3. `token` present, HMAC-valid, and not expired (max session length ~30 min) —
+   `403` if not (ADR-0007).
+4. `player` is exactly 3 characters (alphanumeric), `score` is a non-negative
+   integer within the plausibility ceiling derived from the token's `issuedAt`,
+   `mode` is one of the two allowed values — `400` if not.
 
 ## §6. Server Internals (`server/`)
 
@@ -107,6 +129,15 @@ invalid fields.
   lives entirely in the container's entrypoint, not in application code).
 - `db.js`: thin DynamoDB client wrapper (AWS SDK v3), implementing the query/put
   operations implied by §4/§5. No business logic beyond marshaling.
+- Security middleware (origin-verify check, rate limiter, session-token
+  validation — §5) applies uniformly ahead of the `/api` routes regardless of
+  compute target, per `docs/adr/0004` and `docs/adr/0006`'s reasoning that
+  application-level enforcement is the one mechanism that covers both Lambda and
+  Fargate without target-specific infra config.
+- **CORS: same-origin only, never a wildcard `Access-Control-Allow-Origin`.**
+  `public/` and `server/` share an origin behind one CloudFront distribution, so
+  no cross-origin request is legitimate — see `docs/SECURITY.md` §3 for why this
+  matters more than it would on a normal authenticated API.
 
 ## §7. Local Asset & Audio Pipeline (`tools/`)
 

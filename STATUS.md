@@ -8,6 +8,8 @@
       see `docs/adr/0002-dual-compute-targets.md`.
 - [x] `docs/HLD.md`, `docs/DETAILED_DESIGN.md`, `docs/INFRASTRUCTURE.md` written.
 - [x] ADRs written (`docs/adr/0001`–`0003`).
+- [x] Security audit complete — `docs/SECURITY.md` written, ADRs 0004–0007 added,
+      `CLAUDE.md` safety gates G4–G6 added, existing docs updated to match.
 - [ ] Directory scaffolding (`public/`, `server/`, `tools/`, `infra/` incl. both
       compute modules, `.github/workflows/`) with stub files, no real
       implementation.
@@ -21,6 +23,10 @@
 | Design docs | separate files under `docs/` |
 | Compute platform | Dual: Lambda+API Gateway (default) / ECS Fargate+ALB (on-demand validation) (`docs/adr/0002`) |
 | DynamoDB sort key | Composite `${paddedScore}#${timestamp}`, not bare score (`docs/adr/0003`) |
+| Origin-bypass protection | Shared-secret header, enforced in `server.js` (`docs/adr/0004`) |
+| Terraform state backend | S3 + DynamoDB lock, encrypted (`docs/adr/0005`) |
+| Abuse/rate-limiting | Free-tier only: API GW throttle + app-level IP limiter (`docs/adr/0006`) |
+| Score integrity | Lightweight signed session token (`docs/adr/0007`) |
 
 ## Next up
 
