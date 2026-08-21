@@ -1,0 +1,15 @@
+{
+  "name": "retro-platformer-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Express app: serves public/ + /api routes. See docs/DETAILED_DESIGN.md §6.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

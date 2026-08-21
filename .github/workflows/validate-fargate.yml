@@ -1,0 +1,43 @@
+# Manual workflow_dispatch only, never automatic. Stands up ECS Fargate + ALB,
+# smoke-tests it, then tears it down (with a nightly safety net if left up).
+# See docs/INFRASTRUCTURE.md §3.
+# Stub only; Phase 0 scaffolding, no real steps yet.
+#
+# Ownership: this workflow file is DevOps/repo-owned (Phase 5). OPEN QUESTION
+# (see infra/bootstrap/main.tf): confirm whether the Phase 3 deploy role's
+# main-branch-scoped trust policy is reusable for workflow_dispatch, or
+# whether this needs its own scoped role — resolve with the account owner
+# before writing the OIDC step below.
+
+name: Validate (Fargate)
+
+on:
+  workflow_dispatch:
+    inputs:
+      leave_up:
+        description: "Leave Fargate/ALB up for manual inspection instead of auto-teardown"
+        type: boolean
+        default: false
+  # TODO(Phase 5 — DevOps): schedule (nightly) — cost safety net that force-applies
+  #   deploy_target=lambda regardless of leave_up, in case teardown was skipped
+  #   (docs/INFRASTRUCTURE.md §3)
+
+permissions:
+  id-token: write # required for OIDC — CLAUDE.md gate G1, no long-lived AWS keys
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # TODO(Phase 5 — DevOps): configure-aws-credentials via OIDC (CLAUDE.md gate G5;
+      #   see the open question above)
+      # TODO(Phase 5 — DevOps): build & push image to ECR if not already pushed for this commit
+      # TODO(Phase 5 — DevOps): terraform apply -var deploy_target=fargate
+      # TODO(Phase 5 — DevOps): wait for ALB target group health checks to pass
+      # TODO(Phase 5 — DevOps): run the same smoke-test suite against the ALB DNS name
+      # TODO(Phase 5 — DevOps): teardown — terraform apply -var deploy_target=lambda
+      #   unless leave_up was set
+      - run: echo "stub — no implementation yet"

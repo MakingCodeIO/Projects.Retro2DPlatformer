@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D Retro Platformer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Canvas viewport, HUD, and modals — see docs/DETAILED_DESIGN.md §1-3.
+       Stub only; Phase 0 scaffolding, no implementation yet.
+       Build order (Dev track): Phase 1 minimal asset-viewer harness ->
+       Phase 2 game-loop wiring -> Phase 4 full HUD/modals. -->
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+    <div id="hud"></div>
+    <div id="game-over-modal" hidden></div>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

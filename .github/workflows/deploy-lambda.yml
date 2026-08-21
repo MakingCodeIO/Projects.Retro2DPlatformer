@@ -1,0 +1,35 @@
+# Runs on merge to main. Builds the image once, pushes to ECR, applies
+# Terraform in Lambda mode, updates the function code, smoke-tests.
+# See docs/INFRASTRUCTURE.md §3.
+# Stub only; Phase 0 scaffolding, no real steps yet.
+#
+# Ownership: this workflow file is DevOps/repo-owned (Phase 3). The IAM role
+# it assumes via OIDC is provisioned separately in infra/bootstrap/, owned by
+# the AWS account holder — this workflow cannot run until that role exists.
+
+name: Deploy (Lambda)
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write # required for OIDC — CLAUDE.md gate G1, no long-lived AWS keys
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # TODO(Phase 3 — DevOps): configure-aws-credentials via OIDC, assuming
+      #   the "deploy" role provisioned in infra/bootstrap/ (account owner,
+      #   Phase 3) — trust policy sub scoped to
+      #   repo:jdeleon3/Projects.Retro2DPlatformer:ref:refs/heads/main only
+      #   (CLAUDE.md gate G5, docs/INFRASTRUCTURE.md §3)
+      # TODO(Phase 3 — DevOps): build & push image to ECR, tag by commit SHA
+      # TODO(Phase 3 — DevOps): terraform apply -var deploy_target=lambda (idempotent)
+      # TODO(Phase 3 — DevOps): aws lambda update-function-code with the new image tag
+      # TODO(Phase 3 — DevOps): smoke-test the API Gateway endpoint before success
+      - run: echo "stub — no implementation yet"

@@ -1,0 +1,15 @@
+/* 16-bit "Saturday morning cartoon" styling — see docs/DETAILED_DESIGN.md §1.
+   Stub only; Phase 0 scaffolding, no implementation yet.
+   Build order (Dev track): Phase 1 minimal asset-viewer harness ->
+   Phase 4 full styling pass alongside complete HUD/modals. */
+
+:root {
+  --slate-indigo: #252846;
+  --bubblegum-pink: #FF7597;
+  --sky-cyan: #45CAFF;
+  --mustard-yellow: #FFD13B;
+}
+
+#game-root {
+  background: var(--slate-indigo);
+}

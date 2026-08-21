@@ -1,0 +1,8 @@
+# Local-only asset/audio generation pipeline. Never a runtime dependency of
+# server/ — see docs/DETAILED_DESIGN.md §7 and CLAUDE.md's tools/ note.
+# Stub only; Phase 0 scaffolding, versions TBD when Phase 1 (Dev) pins them.
+
+# diffusers        # Stable Diffusion v1.5 sprite generation
+# rembg            # background removal
+# numpy            # pixel quantization + chiptune synthesis
+# Pillow           # image I/O / downscale / quantize
